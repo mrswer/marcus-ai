@@ -1,0 +1,26 @@
+# Chats
+
+Conversation persistence for Marcus. This plugin owns:
+
+- the `marcus_chats` table (`db.py`), built on core's `UserScopedDB` so every
+  conversation is scoped to its owner;
+- the `/chats` REST CRUD (`endpoints/crud.py`), written as plain `@endpoint`
+  handlers — no router factory — each gated with `role="authenticated"` and
+  scoped to the ambient `user`.
+
+It is **backend-only** — no frontend, no vendor dependencies. The `ui` plugin (or
+any other frontend, or a headless integration) reaches saved conversations over
+this REST API, so `chats` is useful on its own and deletable independently of
+`ui`.
+
+## API
+
+| Method | Path                  | Description           |
+| ------ | --------------------- | --------------------- |
+| GET    | `/chats`       | list / search chats   |
+| GET    | `/chats/{id}`  | get one chat          |
+| POST   | `/chats`       | create a chat         |
+| PUT    | `/chats/{id}`  | update a chat         |
+| DELETE | `/chats/{id}`  | delete a chat         |
+
+All routes are restricted to the calling user's own chats.

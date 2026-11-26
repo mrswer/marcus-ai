@@ -1,0 +1,32 @@
+# python 
+__pycache__
+*.egg-info
+.env
+*mypy_cache
+*.pytest_cache
+venv
+.venv
+.DS_Store
+.idea
+/dist/
+
+# agents
+/skills/
+.claude/
+openspec
+AGENTS.md
+CLAUDE.md
+
+# installation folders
+/data/
+# local settings: holds API_KEY and JWT_SECRET
+/config.py
+/plugins/
+/_plugins/
+
+# testing folder (should be removed automatically)
+/mocks/
+
+# cache embedder
+src/local_cache/*
+

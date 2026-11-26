@@ -1,0 +1,14 @@
+{
+    "name": "Language Models Pack",
+    "version": "1.0.0",
+    "description": "Named presets for the most used LLM vendors (OpenAI, Anthropic, Gemini, OpenRouter, Ollama, vLLM), all via their OpenAI-compatible endpoints.",
+    "author_name": "Marcus AI",
+    "author_url": "/",
+    "tags": [
+        "llm",
+        "language model",
+        "models",
+        "providers"
+    ],
+    "min_marcus_version": "0.1.0"
+}

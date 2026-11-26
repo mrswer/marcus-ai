@@ -1,0 +1,48 @@
+import os
+
+from marcus import config
+
+# NOTE: here we test zip upload install
+def test_plugin_install_from_zip(client, just_installed_plugin):
+    # during tests, Marcus uses a different folder for plugins
+    mock_plugin_final_folder = config.PLUGINS_PATH + "/mock_plugin"
+
+    #### PLUGIN IS ALREADY ACTIVE
+
+    # GET plugin endpoint responds
+    response = client.get("/plugins/mock_plugin")
+    assert response.status_code == 200
+    json = response.json()
+    assert json["id"] == "mock_plugin"
+    assert isinstance(json["active"], bool)
+    assert json["active"]
+
+    # GET plugins endpoint lists the plugin
+    response = client.get("/plugins")
+    installed_plugins = response.json()
+    installed_plugins_names = list(map(lambda p: p["id"], installed_plugins))
+    assert "mock_plugin" in installed_plugins_names
+    # core_plugins and mock_plugin are active
+    for p in installed_plugins:
+        assert isinstance(p["active"], bool)
+        assert p["active"]
+
+    # plugin has been actually extracted in (mock) plugins folder
+    assert os.path.exists(mock_plugin_final_folder)
+
+
+def test_plugin_uninstall(client, just_installed_plugin):
+    # during tests, Marcus uses a different folder for plugins
+    mock_plugin_final_folder = config.PLUGINS_PATH + "/mock_plugin"
+
+    # remove plugin via endpoint (will delete also plugin folder in mock_plugin_folder)
+    response = client.delete("/plugins/mock_plugin")
+    assert response.status_code == 200
+
+    # mock_plugin is not installed in Marcus (check both via endpoint and filesystem)
+    response = client.get("/plugins")
+    installed_plugins_names = list(map(lambda p: p["id"], response.json()))
+    assert "mock_plugin" not in installed_plugins_names
+    assert not os.path.exists(
+        mock_plugin_final_folder
+    )  # plugin folder removed from disk

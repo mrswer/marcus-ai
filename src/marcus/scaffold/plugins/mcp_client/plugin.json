@@ -1,0 +1,15 @@
+{
+    "name": "MCP Client",
+    "version": "0.1.0",
+    "description": "Attach MCP servers to an agent as a directive. Marcus connects statelessly as an MCP client, adds the servers' tools (with UI metadata and visibility) to the agent, and injects a read_resource tool. Auth: none or apikey.",
+    "author_name": "Marcus AI",
+    "author_url": "/",
+    "tags": [
+        "mcp",
+        "tools",
+        "model context protocol",
+        "client",
+        "directive"
+    ],
+    "min_marcus_version": "0.1.0"
+}

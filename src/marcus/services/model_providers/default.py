@@ -1,0 +1,50 @@
+from typing import List, TYPE_CHECKING
+
+from marcus.services.model_providers.base import ModelProvider
+from marcus.types import Message, TextContent
+
+if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable
+    from marcus.types import ToolCall
+    from marcus.plugin_manager.decorators import Tool
+
+
+# Shown by the default LLM until a real provider is configured.
+NOT_CONFIGURED_MESSAGE = (
+    "No model is configured yet. Go into the Settings, configure a Provider and then set the default LLM."
+)
+
+
+class DefaultModelProvider(ModelProvider):
+    """
+    The "nothing configured yet" provider.
+
+    It is the safe keyless fallback a fresh Marcus boots with (slug `default`, a
+    single `default` model): it never needs a key and answers every call with a
+    clear next step instead of crashing. Selecting a real provider in the
+    settings replaces it.
+    """
+
+    slug = "default"
+    name = "Default (not configured)"
+    description = "Placeholder until you configure a real model provider."
+
+    async def list_llms(self) -> List[str]:
+        return ["default"]
+
+    async def list_embedders(self) -> List[str]:
+        return ["default"]
+
+    async def llm(
+        self,
+        model: str,
+        messages: list["Message"],
+        system_prompt: str = "",
+        tools: list["Tool"] = [],
+        on_token: "Callable[[str], Awaitable[None]] | None" = None,
+        on_tool_call: "Callable[[ToolCall], Awaitable[None]] | None" = None,
+    ) -> "Message":
+        return Message(role="assistant", content=[TextContent(text=NOT_CONFIGURED_MESSAGE)])
+
+    async def embed(self, model: str, text: str) -> list[float]:
+        raise RuntimeError(NOT_CONFIGURED_MESSAGE)

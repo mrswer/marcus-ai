@@ -1,0 +1,58 @@
+[project]
+name = "marcus-ai"
+description = "Marcus AI - a direct, wise, deeply human mentor, built on an extensible agent framework"
+version = "0.1.0"
+requires-python = ">=3.11"
+license-files = ["LICEN[CS]E*"]
+license = "GPL-3.0"
+readme = "README.md"
+authors = [
+    { name = "mrswer" },
+]
+dependencies = [
+    "pydantic>=2.12.4",
+    "uvicorn[standard]>=0.38.0",
+    "fastapi[standard]>=0.121.0",
+    "PyJWT>=2.8.0",
+    "piccolo[postgres,sqlite,orjson]>=1.30.0",
+    "bcrypt>=4.1.3",
+    "loguru>=0.7.2",
+    "python-slugify>=8.0.1",
+    "pytest",
+    "pytest-asyncio",
+    "ruff>=0.4.7",
+    "aiofiles>=24.1.0",
+    "fastmcp>=3.4.3,<4",
+    "asgi-lifespan>=2.1.0",
+    "ag-ui-protocol>=0.1.13",
+    "httpx>=0.28.1",
+    "openai>=2.42.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/marcus"]
+
+[tool.uv]
+package = true
+
+[tool.pytest.ini_options]
+# asyncio_mode is not set here: the `marcus.testing` pytest plugin defaults it to
+# "auto", so async tests just work in core and in every plugin with no ceremony.
+asyncio_default_fixture_loop_scope = "function"
+# Collect the core suite and every plugin suite in one run.
+testpaths = ["tests", "plugins"]
+
+[project.scripts]
+# CLI
+marcus = "marcus.main:main"
+
+[project.entry-points.pytest11]
+# The shared test harness (fixtures + `with_plugins` marker), auto-activated for
+# the core suite and every plugin suite whenever marcus-ai is installed.
+marcus_ai = "marcus.testing"
+
+

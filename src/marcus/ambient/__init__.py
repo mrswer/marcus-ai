@@ -1,0 +1,40 @@
+"""
+The ambient access layer — how code reaches cross-cutting behaviour and state
+without threading objects around.
+
+Three submodules, one idea:
+
+- `verbs`        — the actions you *call*: `llm`, `embedder`, `hook`,
+                   `execute_hook`, `agui_event`, `call_agent`, `auth`, `get`, `get_all`.
+- `context_vars` — per-request state (a `contextvars.ContextVar`): `ctx`, `user`.
+- `runtime`      — the one `Marcus` per process: `marcus_core`, `plugin`.
+
+Everything is reached through the `marcus` front door (`from marcus import llm, user,
+hook`). The submodules are addressed directly only by framework internals.
+"""
+
+from marcus.ambient.verbs import (
+    send_json,
+    agui_event,
+    llm,
+    embedder,
+    auth,
+    hook,
+    execute_hook,
+    get,
+    get_all,
+    call_agent,
+)
+
+__all__ = [
+    "send_json",
+    "agui_event",
+    "llm",
+    "embedder",
+    "auth",
+    "hook",
+    "execute_hook",
+    "get",
+    "get_all",
+    "call_agent",
+]

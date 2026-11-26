@@ -1,0 +1,14 @@
+{
+    "name": "Chats",
+    "version": "1.0.0",
+    "description": "Conversation persistence: the marcus_chats table and the /chats REST API. Backend-only, reusable by any frontend or headless integration.",
+    "author_name": "Marcus AI",
+    "author_url": "/",
+    "tags": [
+        "chats",
+        "conversations",
+        "persistence",
+        "crud"
+    ],
+    "min_marcus_version": "0.1.0"
+}

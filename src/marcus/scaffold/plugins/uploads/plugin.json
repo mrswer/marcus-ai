@@ -1,0 +1,12 @@
+{
+    "name": "Uploads",
+    "version": "0.1.0",
+    "description": "File upload, listing, and serving endpoints for Marcus.",
+    "author_name": "Marcus AI",
+    "author_url": "/",
+    "tags": [
+        "uploads",
+        "files"
+    ],
+    "min_marcus_version": "0.1.0"
+}

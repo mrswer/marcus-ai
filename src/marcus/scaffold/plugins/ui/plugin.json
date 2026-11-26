@@ -1,0 +1,13 @@
+{
+    "name": "Web UI",
+    "version": "1.0.0",
+    "description": "Multi-chat, multi-agent frontend for Marcus AI. Serves the built web app and talks to the chats plugin over its REST API.",
+    "author_name": "Marcus AI",
+    "author_url": "/",
+    "tags": [
+        "ui",
+        "web",
+        "frontend"
+    ],
+    "min_marcus_version": "0.1.0"
+}

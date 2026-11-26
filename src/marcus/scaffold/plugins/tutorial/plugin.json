@@ -1,0 +1,16 @@
+{
+    "name": "Tutorial",
+    "version": "1.0.0",
+    "description": "A hands-on tour of the Marcus agent model: an agent is a loop, directives hook the loop, tools are its hands. Browse the `agents/` and `directives/` folders — each file teaches one idea.",
+    "author_name": "Marcus AI",
+    "author_url": "/",
+    "tags": [
+        "agents",
+        "directives",
+        "tools",
+        "education",
+        "tutorial",
+        "examples"
+    ],
+    "min_marcus_version": "0.1.0"
+}
