@@ -21,6 +21,7 @@ CLAUDE.md
 /data/
 # local settings: holds API_KEY and JWT_SECRET
 /config.py
+secrets.json
 /plugins/
 /_plugins/
 

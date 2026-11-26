@@ -13,18 +13,22 @@ if you want.
 # Must be set in production so Marcus is aware of its own address.
 URL = "http://localhost:8121"
 
+# Network interface the server listens on. The default accepts connections from
+# this machine only. Set "0.0.0.0" to expose Marcus to your network.
+HOST = "127.0.0.1"
+
 # Database connection. Supports sqlite and postgresql.
 # e.g. "postgresql://user:password@localhost/dbname"
 SQL = "sqlite:///data/core/core.db"
 
-# Master API key. Auth is always on: out of the box the key is the well-known
-# dev value "marcus" (matching the default JWT secret below), so a fresh project
-# works immediately but is never silently wide open. Change it for production.
-# Setting it to None disables key auth entirely (JWT-only; no open gate).
-API_KEY = "marcus"
+# Master API key and JWT signing secret. When your config.py does not define
+# them, random values are generated on first run and stored in `secrets.json` in
+# the project folder. Setting API_KEY = None in config.py disables key auth
+# entirely (JWT-only; no open gate).
+API_KEY = None
+JWT_SECRET = None
 
-# JWT signing secret and token lifetime (in minutes).
-JWT_SECRET = "marcus_jwt"
+# JWT token lifetime (in minutes).
 JWT_EXPIRE_MINUTES = 60 * 24  # 1 day
 
 # Self-reload during development (turn off in production).
@@ -40,8 +44,10 @@ CORS_FORWARDED_ALLOW_IPS = "*"
 
 # CORS.
 CORS_ENABLED = True
-# Comma separated list of allowed origins, or "*" to allow all.
-CORS_ALLOWED_ORIGINS = "*"
+# Comma separated list of other origins allowed to call the API from a browser.
+# Empty means none: the bundled web UI is same-origin and does not need CORS.
+# "*" allows every origin, without cookies.
+CORS_ALLOWED_ORIGINS = ""
 
 # Default LLM and embedder, as a "provider:model" string (e.g. "openai:gpt-4o",
 # "ollama:llama3.2"). "default:default" is the keyless built-in fallback — a fresh
@@ -49,6 +55,3 @@ CORS_ALLOWED_ORIGINS = "*"
 # CoreSettings starts from these; the settings page can override and persist them.
 DEFAULT_LLM = "default:default"
 DEFAULT_EMBEDDER = "default:default"
-
-# Anonymous telemetry.
-TELEMETRY = True

@@ -15,6 +15,8 @@ Usage:
 """
 
 import os
+import json
+import secrets
 import importlib.util
 
 from . import defaults
@@ -23,6 +25,30 @@ from . import defaults
 def _uppercase_constants(module) -> dict:
     """Collect UPPERCASE module-level constants from a module."""
     return {k: getattr(module, k) for k in dir(module) if k.isupper()}
+
+
+SECRET_KEYS = ("API_KEY", "JWT_SECRET")
+
+
+def _load_or_create_secrets(path: str) -> dict:
+    """Read the project's generated secrets, creating them on first run.
+
+    The file is readable by its owner only.
+    """
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        pass
+    else:
+        with os.fdopen(fd, "w") as f:
+            json.dump({key: secrets.token_urlsafe(32) for key in SECRET_KEYS}, f, indent=4)
+
+    with open(path) as f:
+        stored = json.load(f)
+
+    if not all(isinstance(stored.get(k), str) and stored[k] for k in SECRET_KEYS):
+        raise ValueError(f"Invalid secrets file {path}: delete it to generate a new one")
+    return stored
 
 
 class Config:
@@ -41,8 +67,14 @@ class Config:
 
         # 3. override with the project's ./config.py if present (plain Python)
         user_config = self._load_user_config(project_path)
-        if user_config is not None:
-            values.update(_uppercase_constants(user_config))
+        overrides = {} if user_config is None else _uppercase_constants(user_config)
+        values.update(overrides)
+
+        # secrets not set in config.py come from the generated secrets file
+        missing = [key for key in SECRET_KEYS if key not in overrides]
+        if missing:
+            stored = _load_or_create_secrets(os.path.join(project_path, "secrets.json"))
+            values.update({key: stored[key] for key in missing})
 
         # 4. derived project paths (overridable: only filled if not set by the user)
         values.setdefault("PROJECT_PATH", project_path)

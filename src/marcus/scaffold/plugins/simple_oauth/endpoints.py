@@ -10,7 +10,7 @@ reachable before you are authenticated.
 """
 
 import os
-import hashlib
+import hmac
 from html import escape
 from urllib.parse import quote
 
@@ -18,6 +18,8 @@ from fastapi import Request, HTTPException, Form
 from fastapi.responses import RedirectResponse, HTMLResponse
 
 from marcus import endpoint, config, get_all
+
+from .auth import issue_code
 
 
 def secure_cookies() -> bool:
@@ -119,9 +121,16 @@ async def internal_idp(redirect_uri: str) -> HTMLResponse:
 @endpoint.post("/auth/internal-idp/login", include_in_schema=False)
 async def internal_idp_login(api_key: str = Form(...), redirect_uri: str = Form(...)):
     """Mock IdP: if the API key matches, redirect back with an auth code."""
-    if api_key == config.API_KEY:
-        code = hashlib.sha256(api_key.encode()).hexdigest()[:16]
-        return RedirectResponse(url=f"{redirect_uri}?code={code}", status_code=303)
+    if config.API_KEY is not None and hmac.compare_digest(
+        api_key.encode(), config.API_KEY.encode()
+    ):
+        # the code is a credential: hand it to Marcus's own callback only,
+        # never to an address chosen by whoever built the login link
+        if not redirect_uri.startswith(f"{config.URL}/auth/callback/"):
+            raise HTTPException(status_code=400, detail="Invalid redirect_uri")
+        return RedirectResponse(
+            url=f"{redirect_uri}?code={issue_code()}", status_code=303
+        )
     # back to the form: `redirect_uri` is going into a query string now, so it
     # needs URL quoting rather than HTML escaping
     return RedirectResponse(

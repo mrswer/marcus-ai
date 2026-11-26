@@ -76,12 +76,17 @@ Turn the plugin on in the Plugins page. It replaces the default Marcus and stays
 
 ## Security
 
-Out of the box the master API key is `marcus` and the server listens on all network interfaces. Before anyone else can reach it, create a `config.py` in your project folder with your own values:
+On first run Marcus generates a random API key and JWT secret and saves them to `secrets.json` in your project folder. Use the `API_KEY` value to log in:
 
-```python
-API_KEY = "a-long-random-string"
-JWT_SECRET = "another-long-random-string"
+```bash
+cat secrets.json
 ```
+
+Never share or commit that file. To choose your own values, set `API_KEY` and `JWT_SECRET` in a `config.py` in your project folder.
+
+The server only accepts connections from your own computer, and other websites are not allowed to call its API. To reach Marcus from other devices, set `HOST = "0.0.0.0"` in `config.py`, and do that only on a network you trust. The bundled login page is a simple one, made for personal use, and the connection is not encrypted without an HTTPS proxy.
+
+An admin can install plugins, and a plugin is Python code with full access to your user account. Install only plugins you trust.
 
 
 ## Under the hood

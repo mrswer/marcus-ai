@@ -38,6 +38,10 @@ packages = ["src/marcus"]
 
 [tool.uv]
 package = true
+# Cooldown: never resolve to releases published after this date, so a freshly
+# poisoned package cannot slip into the lock. Move it forward deliberately when
+# updating dependencies, keeping it at least two weeks in the past.
+exclude-newer = "2026-11-13T00:00:00Z"
 
 [tool.pytest.ini_options]
 # asyncio_mode is not set here: the `marcus.testing` pytest plugin defaults it to

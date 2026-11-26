@@ -98,8 +98,8 @@
 
         <form method="post" action="/auth/internal-idp/login">
             <label>
-                API_KEY (default is <b>marcus</b>)
-                <input type="text" name="api_key" placeholder="insert your key" autofocus />
+                API_KEY (see <b>secrets.json</b> or your <b>config.py</b>)
+                <input type="password" name="api_key" placeholder="insert your key" autofocus />
             </label>
             <input type="hidden" name="redirect_uri" value="{{redirect_uri}}">
             <button type="submit">Login</button>

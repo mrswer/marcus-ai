@@ -9,6 +9,10 @@ below, point them at Google / Auth0 / your IdP, and you are in production. Core
 never changes — it only ever verifies the JWT this flow produces.
 """
 
+import hmac
+import hashlib
+import secrets
+import time
 from uuid import uuid5, NAMESPACE_DNS
 from urllib.parse import urljoin
 from typing import Dict
@@ -16,6 +20,32 @@ from typing import Dict
 from marcus import config
 from marcus.base import User
 from marcus.base import Auth
+
+
+# How long an authorization code stays valid.
+CODE_TTL_SECONDS = 60
+
+
+def _sign_code(payload: str) -> str:
+    return hmac.new(
+        config.JWT_SECRET.encode(),
+        f"simple_oauth_code:{payload}".encode(),
+        hashlib.sha256,
+    ).hexdigest()
+
+
+def issue_code() -> str:
+    """A short-lived authorization code, signed so it cannot be forged."""
+    payload = f"{int(time.time()) + CODE_TTL_SECONDS}.{secrets.token_hex(16)}"
+    return f"{payload}.{_sign_code(payload)}"
+
+
+def verify_code(code: str) -> bool:
+    """True only for an unexpired code created by `issue_code`."""
+    payload, _, signature = code.rpartition(".")
+    if not hmac.compare_digest(signature.encode(), _sign_code(payload).encode()):
+        return False
+    return int(payload.split(".")[0]) >= time.time()
 
 
 class SimpleOAuth(Auth):
@@ -43,8 +73,8 @@ class SimpleOAuth(Auth):
         query_params: Dict,
     ) -> User | None:
         """Exchange the provider's `code` for a User. The mock IdP only emits a
-        code once the API key matched, so any code present authorizes admin.
-        A real handler calls the provider's token endpoint here."""
-        if query_params.get("code"):
+        signed code once the API key matched, and only such a code authorizes
+        admin. A real handler calls the provider's token endpoint here."""
+        if verify_code(query_params.get("code") or ""):
             return self.get_admin()
         return None

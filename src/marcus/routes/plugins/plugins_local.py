@@ -1,3 +1,5 @@
+import os
+import tempfile
 import aiofiles
 import mimetypes
 from typing import List
@@ -74,7 +76,9 @@ async def install_plugin(
     admitted_mime_types = [
         "application/zip", "application/x-tar"
     ]
-    content_type = mimetypes.guess_type(file.filename)[0]
+    # the file name is user input: drop any directory part
+    file_name = os.path.basename(file.filename)
+    content_type = mimetypes.guess_type(file_name)[0]
     if content_type not in admitted_mime_types:
         raise HTTPException(
             status_code=400,
@@ -84,13 +88,15 @@ async def install_plugin(
             )
         )
 
-    log.info(f"Uploading {content_type} plugin {file.filename}")
-    plugin_archive_path = f"/tmp/{file.filename}"
-    async with aiofiles.open(plugin_archive_path, "wb+") as f:
-        content = await file.read()
-        await f.write(content)
+    log.info(f"Uploading {content_type} plugin {file_name}")
+    # a private temp folder, so other local users cannot swap the archive
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        plugin_archive_path = os.path.join(tmp_dir, file_name)
+        async with aiofiles.open(plugin_archive_path, "wb") as f:
+            content = await file.read()
+            await f.write(content)
 
-    plugin = await marcus_core().plugin_manager.install_plugin(plugin_archive_path)
+        plugin = await marcus_core().plugin_manager.install_plugin(plugin_archive_path)
     active_plugins = await marcus_core().plugin_manager.get_active_plugins()
 
     return InstalledPlugin(

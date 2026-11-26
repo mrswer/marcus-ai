@@ -32,7 +32,26 @@ def test_no_config_file_uses_defaults(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)  # no config.py present
     cfg = Config()
     assert cfg.URL == "http://localhost:8121"
-    assert cfg.JWT_SECRET == "marcus_jwt"
+    assert cfg.HOST == "127.0.0.1"
+
+
+def test_secrets_are_generated_once_and_private(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    first, second = Config(), Config()
+
+    for key in ("API_KEY", "JWT_SECRET"):
+        assert len(getattr(first, key)) >= 32
+        assert getattr(first, key) == getattr(second, key)
+    assert first.API_KEY != first.JWT_SECRET
+    assert (tmp_path / "secrets.json").stat().st_mode & 0o077 == 0
+
+
+def test_no_secrets_file_when_config_defines_both(tmp_path, monkeypatch):
+    (tmp_path / "config.py").write_text("API_KEY = None\nJWT_SECRET = 'x' * 32\n")
+    monkeypatch.chdir(tmp_path)
+
+    assert Config().API_KEY is None
+    assert not (tmp_path / "secrets.json").exists()
 
 
 def test_override_from_project_config(tmp_path, monkeypatch):
@@ -45,8 +64,8 @@ def test_override_from_project_config(tmp_path, monkeypatch):
     # overridden values win
     assert cfg.URL == "http://0.0.0.0:9000"
     assert cfg.API_KEY == "secret"
-    # untouched values fall back to defaults
-    assert cfg.JWT_SECRET == "marcus_jwt"
+    # a secret not set in config.py is still generated
+    assert len(cfg.JWT_SECRET) >= 32
 
 
 def test_path_override_from_project_config(tmp_path, monkeypatch):

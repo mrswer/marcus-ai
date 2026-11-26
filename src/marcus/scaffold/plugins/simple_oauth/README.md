@@ -30,5 +30,7 @@ Fork this plugin into e.g. `google-oauth`: keep the route shape, replace the two
 methods in `auth.py` with a real provider authorize URL and token exchange, and
 drop the mock IdP. Core stays untouched — it just verifies the JWT you mint.
 
-Auth is always on. Out of the box the master key is the dev value `marcus`; set a
-real `API_KEY` and `JWT_SECRET` in your project `config.py` before deploying.
+Auth is always on. Unless your project `config.py` defines `API_KEY` and
+`JWT_SECRET`, random values are generated on first run and stored in
+`secrets.json`. The mock IdP issues a signed code that expires after a minute and
+only sends it to Marcus's own callback address (based on `config.URL`).

@@ -6,7 +6,8 @@ can reach the whole machine — which means *you* decide what it is allowed to d
 The guardrail lives in the tool body: validate the input, then act (or refuse).
 
 This agent has a single tool, `bash`, that runs a shell command — but only
-read-only ones (grep, cat, head, tail, ls, find, wc). It runs them against the
+read-only ones (grep, cat, head, tail, ls, wc). `find` is left out on purpose:
+its `-exec` and `-delete` flags would run programs and remove files. It runs them against the
 Marcus's own source tree, so you can ask it to explain how the framework
 works and watch it grep the code to find out:
 
@@ -15,7 +16,8 @@ works and watch it grep the code to find out:
 
 Three things keep it safe, all visible below:
 - an allow-list of programs — anything else is refused;
-- a sandbox — paths must stay inside the framework source (no `/`, no `..`);
+- a sandbox — paths must stay inside the framework source (no absolute paths,
+  no `..`, including paths hidden inside options such as `--file=/...`);
 - commands are parsed with `shlex` and run WITHOUT a shell, so `;`, `|`, `>` and
   backticks are passed as literal arguments, never interpreted. (That also means
   pipes don't work — one command at a time.)
@@ -40,7 +42,7 @@ class IntrospectiveAgent(Agent):
 
     # The guardrail, as data. Read-only programs only — extend the set to open
     # the tool up.
-    allowed_commands = {"grep", "cat", "head", "tail", "ls", "find", "wc"}
+    allowed_commands = {"grep", "cat", "head", "tail", "ls", "wc"}
 
     system_prompt = (
         "You are an introspective agent: you answer questions about the Marcus "
@@ -67,7 +69,14 @@ class IntrospectiveAgent(Agent):
             return f"'{program}' is not allowed. Read-only commands only: {allowed}."
 
         # Sandbox: stay inside the framework tree — no absolute paths, no `..`.
-        if any(arg.startswith("/") or ".." in arg.split("/") for arg in parts[1:]):
+        # An option can carry a path (`--file=/x`, `-f/x`), so options may not
+        # contain a slash or `..` at all.
+        def escapes(arg: str) -> bool:
+            if arg.startswith("-"):
+                return "/" in arg or ".." in arg
+            return arg.startswith("/") or ".." in arg.split("/")
+
+        if any(escapes(arg) for arg in parts[1:]):
             return "Paths must stay inside the framework source (no '/' or '..')."
 
         proc = await asyncio.create_subprocess_exec(

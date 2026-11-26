@@ -144,6 +144,10 @@ def isolated_project(monkeypatch, tmp_path, request):
     (copied from the developer's real `./plugins`, never from `scaffold/`) and
     `active_plugins` is seeded to that set. Unmarked core test → zero plugins.
     """
+    # fixed keys, so tests do not depend on the project's generated secrets
+    monkeypatch.setitem(config._values, "API_KEY", "marcus")
+    monkeypatch.setitem(config._values, "JWT_SECRET", "marcus-test-jwt-secret-0123456789")
+
     mocks = tmp_path / "mocks"
     monkeypatch.setitem(config._values, "PROJECT_PATH", str(mocks))
     monkeypatch.setitem(config._values, "PLUGINS_PATH", str(mocks / "plugins"))
@@ -185,7 +189,7 @@ def isolated_project(monkeypatch, tmp_path, request):
     _set_active_plugins(sorted(selected))
 
 
-# The default master key ("marcus") as a Bearer header. Baked into the standard
+# The test master key ("marcus") as a Bearer header. Baked into the standard
 # clients so the common case — an authenticated admin — needs no boilerplate.
 ADMIN_HEADERS = {"Authorization": "Bearer marcus"}
 

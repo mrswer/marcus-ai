@@ -1,3 +1,4 @@
+import os
 import uvicorn
 from urllib.parse import urlparse
 
@@ -42,9 +43,13 @@ def main():
     else:
         raise Exception(f"Cannot extract port from config.URL {config.URL}")
 
+    secrets_path = os.path.join(config.PROJECT_PATH, "secrets.json")
+    if os.path.exists(secrets_path):
+        print(f"Generated keys are stored in {secrets_path}")
+
     uvicorn.run(
         "marcus.startup:marcus_api",
-        host="0.0.0.0",
+        host=config.HOST,
         port=port,
         ws="none",
         use_colors=True,

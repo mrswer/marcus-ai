@@ -30,8 +30,8 @@ def test_http_auth(anon_client):
     assert json["name"] == "admin"
 
 
-def test_api_key_on_by_default(anon_client):
-    """Out of the box API_KEY="marcus", so the master key authenticates."""
+def test_configured_api_key_authenticates(anon_client):
+    """The configured master key authenticates (the harness sets "marcus")."""
     assert config.API_KEY == "marcus"
     status_code, _ = http_request(anon_client, {"Authorization": "Bearer marcus"})
     assert status_code == 200
